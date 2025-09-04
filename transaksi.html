@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kasir Sederhana — Transaksi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --blue-900: #0b2b5a;
+  --blue-700: #124a98;
+  --blue-600: #1663cf;
+  --blue-100: #e8f1ff;
+  --sky-50: #f5f9ff;
+  --ring: #b9d2ff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --white: #ffffff;
+  --success: #12b981;
+  --danger: #ef4444;
+  --warn: #f59e0b;
+  --radius-xl: 18px;
+  --radius-lg: 14px;
+  --shadow-1: 0 10px 30px rgba(18,74,152,.15);
+  --shadow-2: 0 6px 20px rgba(18,74,152,.12);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: Outfit, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, 'Helvetica Neue', 'Noto Sans', sans-serif;
+  background: var(--sky-50);
+  color: var(--text);
+}
+
+/* Utilities */
+.btn { display: inline-flex; align-items: center; gap: .6rem; padding: .8rem 1rem; border-radius: 14px; cursor: pointer; font-weight: 600; transition: .2s ease; border: 1px solid transparent; }
+.btn:focus { outline: none; box-shadow: 0 0 0 4px var(--ring); }
+.btn-primary { background: linear-gradient(135deg, var(--blue-700), var(--blue-600)); color: #fff; box-shadow: var(--shadow-1); }
+.btn-primary:hover { transform: translateY(-1px); }
+.btn-soft { background: var(--blue-100); color: var(--blue-700); }
+.btn-ghost { background: transparent; color: var(--blue-700); border-color: rgba(18,74,152,.2); }
+.btn-danger { background: var(--danger); color: #fff; }
+.tag { font: 600 12px/1 Outfit; background: #eef2ff; color: var(--blue-700); padding: .35rem .6rem; border-radius: 999px; }
+
+.card { background: #fff; border-radius: var(--radius-xl); box-shadow: var(--shadow-2); }
+.card.pad { padding: 1.2rem; }
+.grid { display: grid; gap: 1rem; }
+.grid-2 { grid-template-columns: 1fr 1fr; }
+.grid-4 { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+
+@media (max-width: 980px) {
+  .grid-2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .grid-4 { grid-template-columns: 1fr; }
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: .8rem 1rem;
+  border-radius: 14px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  font: 500 14px Outfit;
+  transition: border-color .15s, box-shadow .15s;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue-600); box-shadow: 0 0 0 4px var(--ring); }
+label { display: block; font: 600 13px Outfit; color: #0b2046; margin: .3rem 0 .5rem; }
+
+/* Layout */
+.app { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+.sidebar {
+  background: linear-gradient(180deg, var(--blue-900), #0d3a7a);
+  color: #fff;
+  padding: 20px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.brand { display: flex; align-items: center; gap: .8rem; margin-bottom: 16px; }
+.brand svg { width: 38px; height: 38px; }
+.brand h1 { font: 800 18px Outfit; margin: 0; }
+.menu { display: grid; gap: 6px; margin-top: 14px; }
+.menu a { border-radius: 12px; padding: .8rem .9rem; display: flex; align-items: center; gap: .7rem; color: #deecff; font-weight: 600; text-decoration: none; }
+.menu a:hover { background: rgba(255,255,255,.08); }
+.menu a.active { background: #fff; color: var(--blue-900); }
+
+.content { padding: 22px 28px; max-width: 1280px; margin: 0 auto; }
+.topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.search { display: flex; align-items: center; gap: .6rem; background: #fff; border-radius: 14px; padding: .4rem .6rem; border: 1px solid #e5e7eb; min-width: 280px; }
+.search input { border: 0; padding: .5rem .6rem; flex: 1; }
+.user { display: flex; align-items: center; gap: .7rem; }
+.avatar { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #93c5fd, #60a5fa); }
+
+/* Components */
+.product-card {
+  display: grid; gap: .5rem;
+  padding: 12px;
+  border: 1px solid #eef2ff;
+  border-radius: 16px;
+}
+.product-card img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #f1f5f9;
+}
+.product-card h5 { margin: .2rem 0 0; font: 700 14px Outfit; }
+.price { font: 800 16px Outfit; color: var(--blue-700); }
+
+.cart { display: grid; gap: .6rem; }
+.cart-item {
+  display: grid;
+  grid-template-columns: 1.5fr auto auto auto;
+  align-items: center;
+  gap: .6rem;
+  background: #fff;
+  border-radius: 14px;
+  padding: 10px;
+  border: 1px solid #eef2ff;
+}
+.qty { display: inline-flex; align-items: center; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; }
+.qty button { padding: .5rem .8rem; border: 0; background: #f8fafc; cursor: pointer; font-size: 16px; }
+.qty input { width: 48px; text-align: center; border: 0; padding: .4rem; font-size: 15px; }
+.total { font: 800 22px Outfit; }
+
+/* Responsif mobile */
+@media (max-width: 980px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { position: fixed; left: 0; top: 0; bottom: 0; transform: translateX(-100%); transition: .25s ease; z-index: 30; width: 220px; }
+  .sidebar.open { transform: none; }
+  .content { padding: 18px; }
+}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand" style="margin-top:4px">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="6" width="42" height="36" rx="10" fill="#1663cf"/>
+          <path d="M10 16h28M10 24h18M10 32h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <h1 style="color:#fff;margin:0">KasirKu</h1>
+          <div class="tag" style="background:#134073;color:#deecff">Blue & White</div>
+        </div>
+      </div>
+      <div class="menu">
+        <a href="dashboard.html" data-page="dashboard">📊 <span>Dashboard</span></a>
+        <a href="transaksi.html" data-page="transaksi">🧾 <span>Transaksi</span></a>
+        <a href="produk.html" data-page="produk">📦 <span>Produk</span></a>
+        <a href="laporan.html" data-page="laporan">📑 <span>Laporan</span></a>
+        <a href="pengaturan.html" data-page="pengaturan">⚙️ <span>Pengaturan</span></a>
+      </div>
+      <div style="margin-top:auto;opacity:.9">
+        <hr style="border:0;border-top:1px solid #13407355;margin:14px 0">
+        <div style="font:600 12px Outfit;color:#cfe2ff">© 2025 KasirKu</div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:.6rem">
+          <button class="btn btn-ghost" id="toggleSidebar">☰</button>
+          <div class="search"><span>🔍</span><input id="searchInput" placeholder="Cari…"></div>
+        </div>
+        <div class="user">
+          <div class="avatar"></div>
+          <div>
+            <div style="font:800 14px Outfit">Toko Harmoni</div>
+            <div style="font:600 12px Outfit;color:#64748b">Kasir: <span id="userName">Guest</span></div>
+          </div>
+        </div>
+      </div>
+
+      <section id="transaksi">
+        <div class="grid grid-2">
+          <div class="card pad">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:.5rem">
+              <h3>Daftar Produk</h3>
+              <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+                <input id="productSearch" placeholder="Cari produk…" style="max-width:220px">
+                <select id="categoryFilter" style="max-width:160px"><option value="">Semua Kategori</option></select>
+              </div>
+            </div>
+            <div id="productGrid" class="grid grid-4"></div>
+          </div>
+          <div class="card pad">
+            <h3>Keranjang</h3>
+            <div id="cart" class="cart"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:.5rem">
+              <div class="total" id="grandTotal">Rp0</div>
+              <div style="display:flex;gap:.5rem">
+                <button class="btn btn-soft" onclick="clearCart()">Bersihkan</button>
+                <button class="btn btn-primary" onclick="checkout()">Bayar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+<script>
+const state = {
+  products: [
+    { id: 1, name: 'Kopi Latte', cat: 'Minuman', price: 25000, stock: 20, img: '' },
+    { id: 2, name: 'Americano', cat: 'Minuman', price: 20000, stock: 18, img: '' },
+    { id: 3, name: 'Roti Cokelat', cat: 'Makanan', price: 15000, stock: 12, img: '' },
+    { id: 4, name: 'Muffin Blueberry', cat: 'Makanan', price: 18000, stock: 10, img: '' },
+    { id: 5, name: 'Air Mineral', cat: 'Minuman', price: 8000, stock: 50, img: '' },
+    { id: 6, name: 'Teh Tarik', cat: 'Minuman', price: 18000, stock: 22, img: '' },
+    { id: 7, name: 'Brownies', cat: 'Makanan', price: 22000, stock: 8, img: '' },
+    { id: 8, name: 'Croissant', cat: 'Makanan', price: 20000, stock: 14, img: '' }
+  ],
+  cart: [],
+  salesFeed: [],
+  orders: [],
+};
+
+const rupiah = n => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n || 0);
+const qs = s => document.querySelector(s);
+const qsa = s => [...document.querySelectorAll(s)];
+
+function initSidebar() {
+  qs('#toggleSidebar').onclick = () => qs('#sidebar').classList.toggle('open');
+  const currentPage = window.location.pathname.split('/').pop().replace('.html', '');
+  qsa('.menu a').forEach(a => {
+    if (a.dataset.page === currentPage) a.classList.add('active');
+  });
+}
+
+function renderUser() {
+  const name = localStorage.getItem('userName') || 'Guest';
+  qs('#userName').textContent = name;
+}
+
+function renderFilters() {
+  const cats = [...new Set(state.products.map(p => p.cat))];
+  const sel = qs('#categoryFilter');
+  sel.innerHTML = '<option value="">Semua Kategori</option>' + cats.map(c => `<option>${c}</option>`).join('');
+}
+
+function renderProducts() {
+  const grid = qs('#productGrid');
+  grid.innerHTML = '';
+  const q = (qs('#productSearch').value || '').toLowerCase();
+  const c = qs('#categoryFilter').value;
+  state.products.filter(p => {
+    const okQ = p.name.toLowerCase().includes(q);
+    const okC = !c || p.cat === c;
+    return okQ && okC;
+  }).forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    card.innerHTML = `
+      <img src="${p.img || `https://picsum.photos/seed/${p.id}/400/400`}" alt="${p.name}">
+      <h5>${p.name}</h5>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="price">${rupiah(p.price)}</div>
+        <button class="btn btn-soft" ${p.stock ? '' : 'disabled'}>Tambah</button>
+      </div>`;
+    card.querySelector('button').onclick = () => addToCart(p.id);
+    grid.appendChild(card);
+  });
+}
+
+function renderCart() {
+  const cart = qs('#cart');
+  cart.innerHTML = '';
+  state.cart.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'cart-item';
+    row.innerHTML = `<div>${item.name}</div>
+      <div class="qty">
+        <button onclick="decQty(${item.id})">−</button>
+        <input value="${item.qty}" oninput="setQty(${item.id}, this.value)">
+        <button onclick="incQty(${item.id})">+</button>
+      </div>
+      <div>${rupiah(item.qty * item.price)}</div>
+      <button class="btn btn-danger" onclick="removeFromCart(${item.id})">Hapus</button>`;
+    cart.appendChild(row);
+  });
+  const total = state.cart.reduce((a, b) => a + b.qty * b.price, 0);
+  qs('#grandTotal').textContent = rupiah(total);
+}
+
+function addToCart(id) {
+  const p = state.products.find(x => x.id === id);
+  if (!p || p.stock <= 0) return;
+  const ex = state.cart.find(x => x.id === id);
+  if (ex) { if (ex.qty < p.stock) ex.qty++; }
+  else state.cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
+  renderCart();
+}
+
+const incQty = id => { const it = state.cart.find(x => x.id === id); const p = state.products.find(x => x.id === id); if (it && p && it.qty < p.stock) { it.qty++; renderCart(); } };
+const decQty = id => { const it = state.cart.find(x => x.id === id); if (it) { it.qty--; if (it.qty <= 0) state.cart = state.cart.filter(x => x.id !== id); renderCart(); } };
+const setQty = (id, val) => { const it = state.cart.find(x => x.id === id); const p = state.products.find(x => x.id === id); let v = Math.max(0, Math.min(parseInt(val || 0), p ? p.stock : 0)); if (it) { it.qty = v; if (v === 0) state.cart = state.cart.filter(x => x.id !== id); renderCart(); } };
+function removeFromCart(id) { state.cart = state.cart.filter(x => x.id !== id); renderCart(); }
+function clearCart() { state.cart = []; renderCart(); }
+
+function checkout() {
+  if (!state.cart.length) { alert('Keranjang kosong'); return; }
+  const total = state.cart.reduce((a, b) => a + b.qty * b.price, 0);
+  const invoice = 'INV' + Date.now();
+  state.salesFeed.unshift({ invoice, date: new Date(), total });
+  state.orders.unshift({ invoice, date: new Date(), items: [...state.cart] });
+  state.cart = [];
+  renderCart();
+  alert('Transaksi berhasil ' + invoice);
+}
+
+function initSearch() {
+  qs('#productSearch').oninput = renderProducts;
+  qs('#categoryFilter').onchange = renderProducts;
+}
+
+function init() {
+  initSidebar();
+  renderUser();
+  renderFilters();
+  renderProducts();
+  renderCart();
+  initSearch();
+}
+init();
+</script>
+</body>
+</html>
